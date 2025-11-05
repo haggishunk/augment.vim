@@ -95,11 +95,21 @@ function! augment#chat#AppendText(text) abort
     endif
 
     let lines = split(a:text, "\n", v:true)
-    let last_line = getbufline(chat_buf, '$')[0]
+    let last_line_list = getbufline(chat_buf, '$')
+    if empty(last_line_list)
+        " Buffer is empty, just
+        " Buffer is empty, just set the lines directly
+        call setbufvar(chat_buf, '&modifiable', v:true)
+        call setbufline(chat_buf, 1, lines)
+    else
+        let last_line = last_line_list[0]
+        call setbufvar(chat_buf, '&modifiable', v:true)
+        call setbufline(chat_buf, '$', last_line . lines[0])
+        if len(lines) > 1
+            call appendbufline(chat_buf, '$', lines[1:])
+        endif
+    endif
 
-    call setbufvar(chat_buf, '&modifiable', v:true)
-    call setbufline(chat_buf, '$', last_line . lines[0])
-    call appendbufline(chat_buf, '$', lines[1:])
     call setbufvar(chat_buf, '&modifiable', v:false)
 endfunction
 
